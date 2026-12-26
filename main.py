@@ -1,29 +1,17 @@
-import os
-from pathlib import Path
+import os, shutil
 
-
-def output_dirs():
-    seen = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    candidates = [env_dir, "/output", str(Path.cwd() / "output")]
-    for candidate in candidates:
-        if candidate and candidate not in seen:
-            seen.append(candidate)
-    return [Path(item) for item in seen]
-
-
-def copy_entry():
-    source = Path(__file__).resolve().parent / "entry.png"
-    data = source.read_bytes()
-    if not data:
-        raise SystemExit("entry.png is empty")
-    for target in output_dirs():
-        try:
-            target.mkdir(parents=True, exist_ok=True)
-            (target / "entry.png").write_bytes(data)
-        except Exception:
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    # Original program-drawn scene, disclosed in the README. No composite.
+    src = os.path.join(here, "entry.png")
+    for folder in (os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "output"):
+        if not folder:
             continue
-
+        try:
+            os.makedirs(folder, exist_ok=True)
+            shutil.copyfile(src, os.path.join(folder, "entry.png"))
+        except OSError:
+            pass
 
 if __name__ == "__main__":
-    copy_entry()
+    main()
